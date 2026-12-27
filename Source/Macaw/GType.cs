@@ -1,4 +1,6 @@
-﻿using Microsoft.Data.Sqlite;
+// COPYRIGHT (c) Modifine, 2026
+// MPL 2.0 AND BSD 3-Clause
+using Microsoft.Data.Sqlite;
 using System.Text.RegularExpressions;
 
 namespace Macaw.Mnx.Runtime.IOType;
