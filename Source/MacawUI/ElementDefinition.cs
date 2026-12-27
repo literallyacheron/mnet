@@ -1,4 +1,6 @@
-﻿using Silk.NET.Core;
+// COPYRIGHT (c) Modifine, 2026
+// MPL 2.0 AND BSD 3-Clause
+using Silk.NET.Core;
 using Silk.NET.Windowing;
 using SkiaSharp;
 using System;
