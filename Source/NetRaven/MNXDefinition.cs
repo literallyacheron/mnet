@@ -1,4 +1,6 @@
-﻿using MNET.NetRaven.Mnx.Interactivity;
+// COPYRIGHT (c) Modifine, 2026
+// MPL 2.0 AND BSD 3-Clause
+using MNET.NetRaven.Mnx.Interactivity;
 using System;
 using System.Collections.Generic;
 using System.Text;
