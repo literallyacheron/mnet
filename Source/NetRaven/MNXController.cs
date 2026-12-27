@@ -24,8 +24,8 @@ namespace MNET.NetRaven.Mnx.Interactivity
         private static readonly string[] Licensing =
         {
         ".mn $l $?",
-        ".mn $l MCL 1.2",
-        ".mn $l MCL 1.3",
+        ".mn $l MIT",
+        ".mn $l GPL",
         ".mn $l EXT"
     };
 
