@@ -1,4 +1,6 @@
-﻿using SkiaSharp;
+// COPYRIGHT (c) Modifine, 2026
+// MPL 2.0 AND BSD 3-Clause
+using SkiaSharp;
 namespace MNET.Cockatiel.Core.MacawUI
 {
     public record UIComponent(UIElement Type, Style Style, string Identifier)
