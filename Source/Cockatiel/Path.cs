@@ -1,4 +1,6 @@
-﻿namespace MNET.InputTransform.BaseValues
+// COPYRIGHT (c) Modifine, 2026
+// MPL 2.0 AND BSD 3-Clause
+namespace MNET.InputTransform.BaseValues
 {
     public class BasePath
     {
