@@ -1,5 +1,6 @@
 # MNET
 _Notice: I'm not paying $83 a month for a DigiCert, the SmartScreen Popup when installing is a display of Microsoft's Greed and can be ignored._<br>
+https://modifine.net/mnet/public<br>
 MNET is the common name used for all libraries by literallyacheron/ycax.<br>
 MNET has 4 sublibraries:
 - MNET.Cockatiel
