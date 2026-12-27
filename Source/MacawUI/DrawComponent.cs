@@ -1,4 +1,5 @@
-﻿using Silk.NET.Core;
+// COPYRIGHT (c) Modifine, 2026
+using Silk.NET.Core;
 using Silk.NET.Input;
 using Silk.NET.Maths;
 using Silk.NET.Windowing;
