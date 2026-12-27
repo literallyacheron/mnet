@@ -1,4 +1,6 @@
-﻿using System.Runtime.CompilerServices;
+// COPYRIGHT (c) Modifine, 2026
+// MPL 2.0 AND BSD 3-Clause
+using System.Runtime.CompilerServices;
 using static MNET.NetRaven.Mnx.Interactivity.PackageHeaders;
 
 namespace MNET.NetRaven.Mnx.Interactivity
