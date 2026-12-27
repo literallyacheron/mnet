@@ -2,6 +2,7 @@
 
 <!-- NetRaven VPPTS Runtime Values : DO NOT MODIFY OR DELETE -->
 <!-- MODIFICATION / DELETION CAN LEAD TO THE COMPLETE DESTRUCTION OF FUNCTIONALITY FOR YOUR VPPTS BINARY -->
+<!-- COPYRIGHT (c) Modifine, 2026 || MPL 2.0 AND BSD 3-Clause || PLACE THIS FILE AT C:\Program Data\MNET\LibraryMNET\_netraven. ELSE IT WILL NOT WORK -->
 <RuntimeIntegralValues>
 	<ArchitectureType>86</ArchitectureType>
 	<TrustedRequestHeaders>NONE</TrustedRequestHeaders>
