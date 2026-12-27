@@ -1,4 +1,7 @@
-﻿using System;
+// COPYRIGHT (c) Modifine, 2026
+// MPL 2.0 AND BSD 3-Clause
+// INCLUDE THE XML FILE: PLACE IT AT C:\Program Data\MNET\LibraryMNET\_netraven. ELSE IT WILL NOT WORK
+using System;
 using System.Collections.Generic;
 using System.Text;
 
