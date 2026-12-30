@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Extensions.Options;
+using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
@@ -21,11 +22,11 @@ namespace MNET.Cockatiel.Render2D
 
     public class NativeObject
     {
-        public record ArrayImage : RenderObject { public float? ImageUINT = 0; public bool? Antialias = false; }
-        public record ArrayRect : RenderObject { public uint? RectUINT = 0; public float? CornerRadius = 0; }
-        public record ArrayCircle : RenderObject { public uint? CircleUINT = 0; }
-        public record ArrayVector : RenderObject { public uint? VectorUINT = 0; }
-        public record ArrayPolygon : RenderObject { public uint? PolygonUINT = 0; }
+        public record ArrayImage { public float? ImageUINT = 0; public bool? Antialias = false; }
+        public record ArrayRect { public uint? RectUINT = 0; public float? CornerRadius = 0; }
+        public record ArrayCircle { public uint? CircleUINT = 0; }
+        public record ArrayVector { public uint? VectorUINT = 0; }
+        public record ArrayPolygon { public uint? PolygonUINT = 0; }
     }
 
     public sealed record WindowOptions(
@@ -99,35 +100,37 @@ namespace MNET.Cockatiel.Render2D
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern ushort RegisterClassExW(ref WNDCLASSEXW wc);
         [StructLayout(LayoutKind.Sequential)]
-        public struct RECT
-        {
-            public int left, top, right, bottom;
-        }
+        public struct RECT { public int left, top, right, bottom; }
 
         [DllImport("user32.dll", SetLastError = true)]
         public static extern bool AdjustWindowRectEx(ref RECT rect, uint style, bool menu, uint exStyle);
-
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern IntPtr CreateWindowExW(uint exStyle, string className, string title,
             uint style, int x, int y, int width, int height,
             IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
-
         [DllImport("user32.dll")]
         public static extern IntPtr LoadCursorW(IntPtr instance, IntPtr name);
-
+        [DllImport("user32.dll")]
+        public static extern IntPtr DefWindowProc(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
         [DllImport("user32.dll")]
         public static extern IntPtr DefWindowProcW(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam);
 
         [DllImport("user32.dll")]
         public static extern bool PeekMessageW(out MSG msg, IntPtr hwnd, uint min, uint max, uint remove);
-
+        [DllImport("user32.dll")]
+        public static extern bool InvalidateRect(IntPtr hwnd, IntPtr rect, bool erase);
         [DllImport("user32.dll")]
         public static extern bool TranslateMessage(ref MSG msg);
         [DllImport("user32.dll")]
+        public static extern bool UpdateWindow(IntPtr hwnd);
+        [DllImport("user32.dll")]
         public static extern bool SetProcessDpiAwarenessContext(IntPtr value);
-
+        [DllImport("user32.dll")]
+        public static extern void PostQuitMessage(int code);
         [DllImport("user32.dll")]
         public static extern IntPtr DispatchMessageW(ref MSG msg);
+        [DllImport("user32.dll")]
+        public static extern bool RedrawWindow(IntPtr hWnd, IntPtr lprcUpdate, IntPtr hrgnUpdate, uint flags);
 
         [DllImport("user32.dll")]
         public static extern bool DestroyWindow(IntPtr hwnd);
@@ -156,13 +159,14 @@ namespace MNET.Cockatiel.Render2D
         private readonly WndProc _wndProc;
         private IntPtr _hwnd;
         private static readonly HashSet<WndProc> s_alive = new();
+        private bool _dragging;
+        private int _width, _height;
+        private int _postWidth, _postHeight;
         public Win32Window(WindowOptions options)
         {
-
             _wndProc = HandleMessage;
             s_alive.Add(_wndProc);
-            string className = "MyWindow_" + Guid.NewGuid();
-
+            string className = "MNETCockatiel_" + Guid.NewGuid();
             var wc = new WNDCLASSEXW
             {
                 cbSize = (uint)Marshal.SizeOf<WNDCLASSEXW>(),
@@ -176,6 +180,8 @@ namespace MNET.Cockatiel.Render2D
 
             _ = SetProcessDpiAwarenessContext(-4);
             var rect = new RECT { right = options.Width, bottom = options.Height };
+            _width = _postWidth = options.Width;
+            _height = _postHeight = options.Height;
             if (!AdjustWindowRectEx(ref rect, 0x00CF0000, false, 0))
                 throw new System.ComponentModel.Win32Exception();
             _hwnd = CreateWindowExW(
@@ -185,17 +191,43 @@ namespace MNET.Cockatiel.Render2D
                 IntPtr.Zero, IntPtr.Zero, wc.hInstance, IntPtr.Zero);
             if (_hwnd == IntPtr.Zero)
                 throw new System.ComponentModel.Win32Exception();
+            IntPtr HandleMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
+            {
+                switch (msg)
+                {
+                    case 0x0010:
+                        _events.Enqueue(new InputEvent(InputType.Close, 0, 0, 0));
+                        return IntPtr.Zero;
+                    case 0x0005:
+                        if (wParam.ToInt64() == 1) break;
+                        long size = lParam.ToInt64();
+                        _width = (int)(size & 0xFFFF);
+                        _height = (int)((size >> 16) & 0xFFFF);
+                        if (!_dragging) OnResized(hwnd);
+                        break;
+                    case 0x0231: // entersizemove
+                        _dragging = true;
+                        break;
+                    case 0x0232: // exitsizemove
+                        _dragging = false;
+                        OnResized(hwnd);
+                        break;
+                    case 0x0002:
+                        PostQuitMessage(0);
+                        break;
+                }
+                return DefWindowProcW(hwnd, msg, wParam, lParam);
+            }
+
+            void OnResized(IntPtr hwnd)
+            {
+                if (_width == _postWidth && _height == _postHeight) return;
+                _postWidth = _width;
+                _postHeight = _height;
+                _events.Enqueue(new InputEvent(InputType.Resize, _width, _height, 0));
+            }
         }
 
-        private IntPtr HandleMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam)
-        {
-            if (msg == 0x0010)
-            {
-                _events.Enqueue(new InputEvent(InputType.Close, 0, 0, 0));
-                return IntPtr.Zero;
-            }
-            return DefWindowProcW(hwnd, msg, wParam, lParam);
-        }
 
         public bool PollEvent(out InputEvent e)
         {
@@ -248,6 +280,7 @@ namespace MNET.Cockatiel.Render2D
             }
         }
     }
+
 
     [SupportedOSPlatform("linux")]
     internal static class X11Native
