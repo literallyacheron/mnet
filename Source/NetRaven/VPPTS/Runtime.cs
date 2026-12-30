@@ -1,7 +1,4 @@
-// COPYRIGHT (c) Modifine, 2026
-// MPL 2.0 AND BSD 3-Clause
-// INCLUDE THE XML FILE: PLACE IT AT C:\Program Data\MNET\LibraryMNET\_netraven. ELSE IT WILL NOT WORK
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
@@ -21,17 +18,18 @@ namespace MNET.NetRaven.VTTPS
 
         public static IntegralValuesIO Vio = new IntegralValuesIO();
 
+        public NamedPipeClientStream MainLI = null!;
         public async Task InitLocal(VPPTService VPPTS)
         {
             while (true)
             {
-                var MainLI = new NamedPipeServerStream(VPPTS.PortAssignment.ToString(), PipeDirection.InOut, 2, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-                await MainLI.WaitForConnectionAsync();
+                var MainLI = new NamedPipeClientStream(".", $"VPPTS@{VPPTS.PortAssignment}", PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                await MainLI.ConnectAsync();
                 _ = HandleAsyncLocal(VPPTS, MainLI);
             }
         }
 
-        async Task HandleAsyncLocal(VPPTService VPPTS, NamedPipeServerStream MainLI)
+        async Task HandleAsyncLocal(VPPTService VPPTS, NamedPipeClientStream MainLI)
         {
             using (MainLI)
             {
@@ -106,8 +104,7 @@ namespace MNET.NetRaven.VTTPS
                 return false;
             }
 
-            await Write.WriteLineAsync(string.Concat(Responses.InitResponseX7XC(
-                VPPTS.PortAssignment, 2, 7, InitPacket.VAdminEnv, InitPacket.NvIODBS)));
+            await Write.WriteLineAsync(Responses.FormatLogMessage($"{VPPTS.PortAssignment} {InitPacket.VAdminEnv}, {InitPacket.NvIODBS}", Responses.LogType.Info));
 
             var StartInfo = new ProcessStartInfo { FileName = BinaryPath };
             StartInfo.ArgumentList.Add("$VAdministrativeEnvironment " + InitPacket.VAdminEnv);
@@ -159,7 +156,16 @@ namespace MNET.NetRaven.VTTPS
             else if (Contents.Contains("$NvIO_DBS LOCAL")) { NvIODBS = NetRavenIODataBaseService.LOCAL; }
             else if (Contents.Contains("$NvIO_DBS EXT_SQL")) { NvIODBS = NetRavenIODataBaseService.EXT_SQL; }
         }
+
+        public static Task IsNull(NamedPipeClientStream MainLI, StreamWriter Write)
+        {
+            if (MainLI == null)
+            { Runtime.ThrowException("[MNET] Error : [NetRaven.VPPTS] MainLI cannot be null.", Write); return Task.FromException(new Exception()); }
+            return Task.CompletedTask;
+        }
     }
+
+
 
     public enum PacketType
     {

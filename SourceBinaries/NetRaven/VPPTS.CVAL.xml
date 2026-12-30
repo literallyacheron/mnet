@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<!-- NetRaven VPPTS Runtime Values : DO NOT MODIFY OR DELETE -->
+<!-- MODIFICATION / DELETION CAN LEAD TO THE COMPLETE DESTRUCTION OF FUNCTIONALITY FOR YOUR VPPTS BINARY -->
+<RuntimeIntegralValues>
+	<ArchitectureType>86</ArchitectureType>
+	<TrustedRequestHeaders>NONE</TrustedRequestHeaders>
+	<GoNetInstructions>
+		<PortExt>
+			<VerifyResponseHeaders>true</VerifyResponseHeaders>
+			<VerifyPacketFormat>true</VerifyPacketFormat>
+			<IgnoreAllOnError>false</IgnoreAllOnError>
+			<IgnoreAllOnFatal>false</IgnoreAllOnFatal>
+			<IgnoreAllOnException>false</IgnoreAllOnException>
+			<TryContinueOnException>false</TryContinueOnException>
+			<TryContinueOnError>false</TryContinueOnError>
+			<TryContinueOnFatal>false</TryContinueOnFatal>
+		</PortExt>
+		<PortLoc>
+			<VerifyResponseHeaders>true</VerifyResponseHeaders>
+			<VerifyPacketFormat>true</VerifyPacketFormat>
+			<IgnoreAllOnError>false</IgnoreAllOnError>
+			<IgnoreAllOnFatal>false</IgnoreAllOnFatal>
+			<IgnoreAllOnException>false</IgnoreAllOnException>
+			<TryContinueOnException>false</TryContinueOnException>
+			<TryContinueOnError>true</TryContinueOnError>
+			<TryContinueOnFatal>false</TryContinueOnFatal>
+		</PortLoc>
+	</GoNetInstructions>
+	<CockatielBinaries>
+		<AvailableCockatielBinaries>true</AvailableCockatielBinaries>
+		<UseCockatielBinaries>true</UseCockatielBinaries>
+	</CockatielBinaries>
+</RuntimeIntegralValues>
+

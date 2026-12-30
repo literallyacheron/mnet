@@ -1,7 +1,4 @@
-// COPYRIGHT (c) Modifine, 2026
-// MPL 2.0 AND BSD 3-Clause
-// INCLUDE THE XML FILE: PLACE IT AT C:\ProgramData\MNET\LibraryMNET\_netraven. ELSE IT WILL NOT WORK
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Xml;
@@ -70,6 +67,44 @@ namespace MNET.NetRaven.VTTPS
             UseCockatielBinaries,
             GoNetInstructionsPortExt,
             GoNetInstructionsPortLoc,
+        }
+
+        public static string[] InitResponseX7XC(int Port, int Prefix, int Suffix, VirtualAdministrativeEnvironment VAdminEnv, NetRavenIODataBaseService NvIODBS)
+        {
+            return new string[] {
+                "[MNET]",
+                " Info : ",
+                "[NetRaven.VPPTS]",
+                Prefix + "7" + Suffix + "C",
+                "> INIT [EXTERNAL] VPPTSWin" + new IntegralValuesIO().GetCriticalValue(IntegralValuesIO.CValues.Architecture) + "Local.exe ?ARGMN=",
+                "$VAdministrativeEnvironment "+ VAdminEnv.ToString() + " $NvIO_DBS " + NvIODBS.ToString()
+            };
+        }
+
+        public static string[] EmptyResponse0X0P(int Port, int ResponseValue)
+        {
+            return new string[]
+            {
+                "[MNET]",
+                " Info : ",
+                "[NetRaven.VPPTS]",
+                "0" + ResponseValue + "0P",
+                "> EMPTY Null Packet Received. Ignored.",
+                ""
+            };
+        }
+
+        public static string[] InvalidResponse3X0P(int Port, int ResponseValue)
+        {
+            return new string[]
+            {
+                "[MNET]",
+                " Warning : ",
+                "[NetRaven.VPPTS]",
+                "3" + ResponseValue + "0P",
+                "> NOTFOUND Packet with INVALID Headers received! Ignored.",
+                ""
+            };
         }
 
     }
